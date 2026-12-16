@@ -153,6 +153,10 @@
     break-after: avoid;
     page-break-after: avoid;
   }
+  .gusto-print-mode [data-print-menu-offer] > [data-print-title-price-row]:not(:last-child),
+  .gusto-print-mode [data-print-menu-offer] > p:not(:last-child) {
+    break-after: avoid;
+  }
   .gusto-print-mode [data-print-category-first-chunk],
   .gusto-print-mode [data-print-subcategory-first-chunk] {
     break-inside: avoid;

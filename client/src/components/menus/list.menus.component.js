@@ -2,16 +2,8 @@ import Image from "next/image";
 import RevealOnScrollComponent from "../_shared/motion/reveal-on-scroll.component";
 import ReservationCtaComponent from "../_shared/reservation-cta/reservation-cta.component";
 import {
-  buildMenuBlocks,
-  getMenuPriceLabel,
-  getMenuTitle,
-  getVisibleMenus,
-  isMenuBlankLine,
-  isMenuSeparatorLabel,
-} from "../../_assets/utils/menu-display.utils";
-import {
   getVisibleDishCategories,
-  getVisibleMenuCategories,
+
 } from "../../_assets/utils/site-display.utils";
 
 const categoryImages = [
@@ -219,36 +211,8 @@ function MediaCard({ image }) {
   );
 }
 
-function renderMenuBlockLine(line, key) {
-  if (isMenuBlankLine(line)) {
-    return <div key={key} className="h-2" aria-hidden="true" />;
-  }
-
-  if (isMenuSeparatorLabel(line)) {
-    return (
-      <p
-        key={key}
-        className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/70"
-      >
-        {line}
-      </p>
-    );
-  }
-
-  return (
-    <p key={key} className="text-[14px] leading-[1.45] text-white/88">
-      {line?.name || line}
-      {line?.description ? (
-        <span className="block text-[0.85em] text-white/60">{line.description}</span>
-      ) : null}
-    </p>
-  );
-}
-
-function MenusPanel({ menus, menuCategories }) {
-  const hasMenus = menus.length > 0 || menuCategories.length > 0;
-
-  if (!hasMenus) {
+function MenusPanel({ menus }) {
+  if (!menus.length) {
     return null;
   }
 
@@ -273,62 +237,14 @@ function MenusPanel({ menus, menuCategories }) {
       </div>
 
       <div className="space-y-7">
-        {menuCategories.map((category) => (
-          <div
-            key={category.id}
-            className="border-b border-white/18 pb-6 last:border-b-0 last:pb-0"
-          >
-            <h3 className="text-[23px] font-medium uppercase tracking-[0.03em]">
-              {category.title}
-            </h3>
-            {category.description ? (
-              <p className="kalam-font mt-1 text-[20px] leading-[1.2] text-white/80">
-                {category.description}
-              </p>
-            ) : null}
-            <div className="mt-4 space-y-4">
-              {getCategoryEntries(category).map((item) =>
-                item.isSubCategoryHeading ? (
-                  <h4
-                    key={item.id}
-                    className="border-t border-white/18 pt-5 text-[13px] font-semibold uppercase tracking-[0.18em] text-white/72"
-                  >
-                    {item.name}
-                  </h4>
-                ) : (
-                  <div
-                    key={item.id}
-                    className="border-t border-white/12 pt-4 first:border-t-0 first:pt-0"
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <p className="text-[16px] font-semibold uppercase leading-[1.25]">
-                        {item.name}
-                      </p>
-                      {item.price ? (
-                        <span className="shrink-0 text-[18px] text-nowrap">
-                          {item.price}
-                        </span>
-                      ) : null}
-                    </div>
-                    {item.description ? (
-                      <p className="mt-1 text-[14px] leading-[1.45] text-white/74">
-                        {item.description}
-                      </p>
-                    ) : null}
-                  </div>
-                ),
-              )}
-            </div>
-          </div>
-        ))}
-
-        {menus.map((menu, index) => {
-          const blocks = buildMenuBlocks(menu);
-          const priceLabel = getMenuPriceLabel(menu);
+        {menus.map((menu) => {
+          const blocks = menu.blocks;
+          const priceLabel = menu.price;
 
           return (
             <div
-              key={menu?._id || `menu-${index}`}
+              key={menu.id}
+              data-print-menu-offer
               className="border-b border-white/18 pb-6 last:border-b-0 last:pb-0"
             >
               <div
@@ -339,7 +255,7 @@ function MenusPanel({ menus, menuCategories }) {
                   className="text-[24px] font-medium uppercase tracking-[0.03em]"
                   data-print-title
                 >
-                  {getMenuTitle(menu, index)}
+                  {menu.title}
                 </h3>
                 {priceLabel ? (
                   <span
@@ -351,12 +267,12 @@ function MenusPanel({ menus, menuCategories }) {
                 ) : null}
               </div>
               {menu?.description ? (
-                <p className="kalam-font mt-2 text-[21px] leading-[1.2] text-white/82">
+                <p className="whitespace-pre-line kalam-font mt-2 text-[21px] leading-[1.2] text-white/82">
                   {menu.description}
                 </p>
               ) : null}
 
-              <div className="mt-4 space-y-4">
+              {blocks.length > 0 && <div className="mt-4 space-y-4">
                 {blocks.map((block) => (
                   <div
                     key={block.id}
@@ -372,16 +288,19 @@ function MenusPanel({ menus, menuCategories }) {
                         </span>
                       ) : null}
                     </div>
-                    {block.lines?.length ? (
-                      <div className="mt-2 space-y-1">
-                        {block.lines.map((line, lineIndex) =>
-                          renderMenuBlockLine(line, `${block.id}-${lineIndex}`),
-                        )}
-                      </div>
-                    ) : null}
+                    {block.description && <p className="whitespace-pre-line text-[14px] leading-[1.45] text-white/88">{block.description}</p>}
+      {block.dishes.map((dish) => (
+        <div key={dish.id} data-print-dish>
+          {dish.separatorBefore && <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/70">{dish.separatorBefore}</p>}
+          <p className="whitespace-pre-line text-[14px] leading-[1.45] text-white/88">
+            {dish.name}{dish.supplement && <small> (+{dish.supplement})</small>}
+            {dish.description && <span className="block text-[0.85em] opacity-70">{dish.description}</span>}
+          </p>
+        </div>
+      ))}
                   </div>
                 ))}
-              </div>
+              </div>}
             </div>
           );
         })}
@@ -504,13 +423,12 @@ function CategoryBand({ categories }) {
 
 export default function ListMenusComponent({
   restaurantData,
+  menus,
   printMode = false,
 }) {
   const orderedCategories = buildOrderedCategories(
     getVisibleDishCategories(restaurantData),
   );
-  const visibleMenus = getVisibleMenus(restaurantData);
-  const visibleMenuCategories = getVisibleMenuCategories(restaurantData);
   const phoneLabel = formatPhoneNumber(restaurantData?.phone);
   const firstCategory = orderedCategories[0] || null;
   const remainingCategories = orderedCategories.slice(1);
@@ -545,8 +463,8 @@ export default function ListMenusComponent({
                 <div className="relative hidden self-start desktop:block desktop:sticky desktop:top-[104px]">
                   <RevealOnScrollComponent variant="up">
                     <MenusPanel
-                      menus={visibleMenus}
-                      menuCategories={visibleMenuCategories}
+                      menus={menus}
+
                     />
                   </RevealOnScrollComponent>
                 </div>
@@ -592,13 +510,13 @@ export default function ListMenusComponent({
           })}
 
           <div
-            className={printMode ? "" : "desktop:hidden"}
+            className={printMode || !firstCategory ? "" : "desktop:hidden"}
             data-print-menus-start={printMode ? "true" : undefined}
           >
             <RevealOnScrollComponent variant="up">
               <MenusPanel
-                menus={visibleMenus}
-                menuCategories={visibleMenuCategories}
+                menus={menus}
+
               />
             </RevealOnScrollComponent>
           </div>

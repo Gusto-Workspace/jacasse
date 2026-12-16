@@ -17,7 +17,7 @@ export function useGustoPrintMode() {
   };
 }
 
-export function hasPrintableMenuContent(restaurant) {
+export function hasPrintableMenuContent(restaurant, menus) {
   const hasDishes = (restaurant?.dish_categories || []).some(
     (category) =>
       category?.visible &&
@@ -30,20 +30,21 @@ export function hasPrintableMenuContent(restaurant) {
   );
   return (
     hasDishes ||
-    (restaurant?.menus || []).some((menu) => menu?.visible !== false)
+    menus.length > 0
   );
 }
 
 export default function GustoPrintComponent({
   autoPrint,
   restaurant,
+  menus,
   dataLoading,
   dataError,
   children,
 }) {
   const hasTriggeredPrint = useRef(false);
   const isReady = !dataLoading && Boolean(restaurant) && !dataError;
-  const hasContent = isReady && hasPrintableMenuContent(restaurant);
+  const hasContent = isReady && hasPrintableMenuContent(restaurant, menus);
 
   useEffect(() => {
     if (!autoPrint || !isReady || !hasContent || hasTriggeredPrint.current)
