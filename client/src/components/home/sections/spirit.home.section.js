@@ -27,7 +27,7 @@ export default function SpiritHomeSection() {
               src="/img/home/jacasse-spirit.webp"
               alt="L'esprit Jacasse"
               fill
-              sizes="420px"
+              sizes="(max-width: 767px) 330px, 420px"
               className="object-contain object-center"
             />
           </div>

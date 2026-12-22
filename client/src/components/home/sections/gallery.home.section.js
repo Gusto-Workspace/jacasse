@@ -37,7 +37,7 @@ export default function GalleryHomeSection() {
               src={src}
               alt="Jacasse en images"
               fill
-              sizes="(min-width: 1024px) 16vw, 50vw"
+              sizes="(min-width: 1024px) 16vw, (min-width: 900px) 33vw, 50vw"
               className="object-cover"
             />
           </RevealOnScrollComponent>

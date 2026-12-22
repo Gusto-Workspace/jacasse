@@ -193,10 +193,10 @@ export default function FooterComponent() {
             </a>
           </div>
           <div className="flex flex-col gap-3 desktop:flex-row desktop:items-center desktop:gap-2">
-            <Link href="/legales" className="transition hover:text-white/72">
+            <Link prefetch={false} href="/legales" className="transition hover:text-white/72">
               Mentions légales
             </Link>•
-            <Link href="/policy" className="transition hover:text-white/72">
+            <Link prefetch={false} href="/policy" className="transition hover:text-white/72">
               Politique de confidentialité
             </Link>
           </div>

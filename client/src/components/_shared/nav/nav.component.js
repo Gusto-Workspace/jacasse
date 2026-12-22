@@ -184,7 +184,7 @@ export default function NavComponent({ isVisible = true, scrolled = false }) {
         }`}
       >
         <div className="flex items-center justify-between gap-4">
-          <Link href="/" onClick={() => setMenuOpen(false)} aria-label="Accueil">
+          <Link prefetch={menuOpen ? undefined : false} href="/" onClick={() => setMenuOpen(false)} aria-label="Accueil">
             <Brand scrolled />
           </Link>
 
@@ -200,7 +200,7 @@ export default function NavComponent({ isVisible = true, scrolled = false }) {
 
         <nav className="mt-16 flex flex-1 flex-col justify-center gap-6">
           {menuItems.map((item, index) => (
-            <Link
+            <Link prefetch={menuOpen ? undefined : false}
               key={item.href}
               href={item.href}
               onClick={() => setMenuOpen(false)}
@@ -216,7 +216,7 @@ export default function NavComponent({ isVisible = true, scrolled = false }) {
           ))}
         </nav>
 
-        <Link
+        <Link prefetch={menuOpen ? undefined : false}
           href="/reservations"
           onClick={() => setMenuOpen(false)}
           className="inline-flex min-h-[52px] items-center justify-center border border-[var(--site-orange)] bg-[var(--site-orange)] px-6 text-[12px] font-semibold uppercase tracking-[0.2em] text-white"
